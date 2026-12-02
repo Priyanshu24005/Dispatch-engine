@@ -1,5 +1,6 @@
 import { env } from "../config/env.js";
 import { claimNextRequest } from "./request.service.js";
+import { findBestRider } from "./matching.service.js";
 
 let busy = false;
 
@@ -12,7 +13,9 @@ async function dispatchOnce() {
     for (let i = 0; i < env.dispatchBatchSize; i++) {
       const request = await claimNextRequest();
       if (!request) break;
-      console.log("Claimed request", request._id.toString());
+
+      const riderId = await findBestRider(request.pickupLat, request.pickupLng);
+      console.log("Request", request._id.toString(), "->", riderId ?? "no rider found");
     }
   } catch (error) {
     console.error("Dispatch error:", error);

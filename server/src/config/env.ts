@@ -9,4 +9,6 @@ export const env = {
   sweepIntervalMs: Number(process.env.SWEEP_INTERVAL_MS ?? 5000),
   dispatchIntervalMs: Number(process.env.DISPATCH_INTERVAL_MS ?? 200),
   dispatchBatchSize: Number(process.env.DISPATCH_BATCH_SIZE ?? 50),
+    maxPickupKm: Number(process.env.MAX_PICKUP_KM ?? 3),
+  maxActiveJobs: Number(process.env.MAX_ACTIVE_JOBS ?? 2),
 };
