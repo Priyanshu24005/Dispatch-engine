@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
-import { claimNextRequest } from "./request.service.js";
+import { claimNextRequest, offerRequest } from "./request.service.js";
 import { findBestRider } from "./matching.service.js";
+import { sendToRider } from "../websocket/connections.js";
 
 let busy = false;
 
@@ -14,8 +15,27 @@ async function dispatchOnce() {
       const request = await claimNextRequest();
       if (!request) break;
 
+      const requestId = request._id.toString();
       const riderId = await findBestRider(request.pickupLat, request.pickupLng);
-      console.log("Request", request._id.toString(), "->", riderId ?? "no rider found");
+      if (!riderId) {
+        console.log("Request", requestId, "-> no rider found");
+        continue;
+      }
+
+      const offered = await offerRequest(requestId, riderId);
+      if (!offered) continue;
+
+      const sent = sendToRider(riderId, {
+        type: "offer",
+        requestId,
+        pickupLat: request.pickupLat,
+        pickupLng: request.pickupLng,
+        dropLat: request.dropLat,
+        dropLng: request.dropLng,
+        priority: request.priority,
+        timeoutMs: env.offerTimeoutMs,
+      });
+      console.log("Request", requestId, "offered to", riderId, sent ? "(sent)" : "(rider socket not found)");
     }
   } catch (error) {
     console.error("Dispatch error:", error);

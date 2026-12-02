@@ -3,6 +3,7 @@ import { WebSocketServer } from "ws";
 import { getRiderId } from "./identify.js";
 import { parseLocationMessage } from "../validators/location.validator.js";
 import { saveLocation } from "../services/location.service.js";
+import { addConnection, removeConnection } from "./connections.js";
 
 export const attachWebSocket = (server: Server) => {
   const wss = new WebSocketServer({ server, path: "/ws" });
@@ -14,6 +15,7 @@ export const attachWebSocket = (server: Server) => {
       return;
     }
     console.log(`Rider connected: ${riderId}`);
+        addConnection(riderId, socket);
 
     socket.on("message", async (data) => {
       const location = parseLocationMessage(data.toString());
@@ -29,7 +31,10 @@ export const attachWebSocket = (server: Server) => {
       }
     });
 
-    socket.on("close", () => console.log(`Rider disconnected: ${riderId}`));
+        socket.on("close", () => {
+      removeConnection(riderId, socket);
+      console.log(`Rider disconnected: ${riderId}`);
+    });
   });
 
   return wss;

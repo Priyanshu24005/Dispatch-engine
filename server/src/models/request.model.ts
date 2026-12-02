@@ -11,12 +11,22 @@ const requestSchema = new mongoose.Schema(
     priority: { type: String, enum: ["normal", "urgent"], default: "normal" },
     status: {
       type: String,
-      enum: ["CREATED", "SEARCHING", "OFFERED", "ACCEPTED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "EXPIRED"],
+      enum: [
+        "CREATED",
+        "SEARCHING",
+        "OFFERED",
+        "ACCEPTED",
+        "IN_PROGRESS",
+        "COMPLETED",
+        "CANCELLED",
+        "EXPIRED",
+      ],
       default: "CREATED",
     },
     assignedRiderId: { type: String, default: null },
+    offeredAt: { type: Date, default: null },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Makes the "how many jobs does this rider have" query fast

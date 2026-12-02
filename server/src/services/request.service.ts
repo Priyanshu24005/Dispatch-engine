@@ -56,3 +56,13 @@ export async function claimNextRequest() {
   });
   return claimed;
 }
+
+// SEARCHING -> OFFERED, only if the request is still SEARCHING.
+// Also saves which rider got the offer and when.
+export async function offerRequest(requestId: string, riderId: string) {
+  const filter: any = { _id: requestId, status: "SEARCHING" };
+  const update: any = { status: "OFFERED", assignedRiderId: riderId, offeredAt: new Date() };
+
+  const offered = await DispatchRequest.findOneAndUpdate(filter, update, { returnDocument: "after" });
+  return offered;
+}

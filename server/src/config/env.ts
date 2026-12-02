@@ -11,4 +11,5 @@ export const env = {
   dispatchBatchSize: Number(process.env.DISPATCH_BATCH_SIZE ?? 50),
     maxPickupKm: Number(process.env.MAX_PICKUP_KM ?? 3),
   maxActiveJobs: Number(process.env.MAX_ACTIVE_JOBS ?? 2),
+    offerTimeoutMs: Number(process.env.OFFER_TIMEOUT_MS ?? 15000),
 };
