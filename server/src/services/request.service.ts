@@ -1,5 +1,6 @@
 import { DispatchRequest } from "../models/request.model.js";
 import { canMove } from "../utils/request.states.js";
+import { env } from "../config/env.js";
 
 export async function createRequest(body: any) {
   const request = await DispatchRequest.create({
@@ -89,4 +90,27 @@ export async function declineOffer(requestId: string, riderId: string) {
 
   const declined = await DispatchRequest.findOneAndUpdate(filter, update, { returnDocument: "after" });
   return declined;
+}
+
+// Offers where the rider did not answer in time
+export async function getTimedOutOffers() {
+  const cutoff = new Date(Date.now() - env.offerTimeoutMs);
+  const filter: any = { status: "OFFERED", offeredAt: { $lt: cutoff } };
+  return DispatchRequest.find(filter).limit(env.dispatchBatchSize);
+}
+
+// Requests still looking for a rider, urgent first
+export async function getSearchingRequests() {
+  const filter: any = { status: "SEARCHING" };
+  return DispatchRequest.find(filter).sort({ priority: -1, createdAt: 1 }).limit(env.dispatchBatchSize);
+}
+
+// SEARCHING -> EXPIRED for requests that waited too long. Returns how many.
+export async function expireOldRequests() {
+  const cutoff = new Date(Date.now() - env.searchTimeoutMs);
+  const filter: any = { status: "SEARCHING", createdAt: { $lt: cutoff } };
+  const update: any = { status: "EXPIRED" };
+
+  const result = await DispatchRequest.updateMany(filter, update);
+  return result.modifiedCount;
 }
