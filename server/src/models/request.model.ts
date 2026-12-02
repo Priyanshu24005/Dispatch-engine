@@ -25,6 +25,7 @@ const requestSchema = new mongoose.Schema(
     },
     assignedRiderId: { type: String, default: null },
     offeredAt: { type: Date, default: null },
+    triedRiders: { type: [String], default: [] },
   },
   { timestamps: true },
 );

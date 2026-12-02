@@ -16,7 +16,11 @@ async function dispatchOnce() {
       if (!request) break;
 
       const requestId = request._id.toString();
-      const riderId = await findBestRider(request.pickupLat, request.pickupLng);
+      const riderId = await findBestRider(
+        request.pickupLat,
+        request.pickupLng,
+        request.triedRiders,
+      );
       if (!riderId) {
         console.log("Request", requestId, "-> no rider found");
         continue;
@@ -35,7 +39,13 @@ async function dispatchOnce() {
         priority: request.priority,
         timeoutMs: env.offerTimeoutMs,
       });
-      console.log("Request", requestId, "offered to", riderId, sent ? "(sent)" : "(rider socket not found)");
+      console.log(
+        "Request",
+        requestId,
+        "offered to",
+        riderId,
+        sent ? "(sent)" : "(rider socket not found)",
+      );
     }
   } catch (error) {
     console.error("Dispatch error:", error);

@@ -66,3 +66,27 @@ export async function offerRequest(requestId: string, riderId: string) {
   const offered = await DispatchRequest.findOneAndUpdate(filter, update, { returnDocument: "after" });
   return offered;
 }
+
+// Rider said yes. Only works if this rider still holds the offer.
+export async function acceptOffer(requestId: string, riderId: string) {
+  const filter: any = { _id: requestId, status: "OFFERED", assignedRiderId: riderId };
+  const update: any = { status: "ACCEPTED" };
+
+  const accepted = await DispatchRequest.findOneAndUpdate(filter, update, { returnDocument: "after" });
+  return accepted;
+}
+
+// Rider said no. Request goes back to SEARCHING and this rider is remembered
+// so the same request is never offered to them again.
+export async function declineOffer(requestId: string, riderId: string) {
+  const filter: any = { _id: requestId, status: "OFFERED", assignedRiderId: riderId };
+  const update: any = {
+    status: "SEARCHING",
+    assignedRiderId: null,
+    offeredAt: null,
+    $push: { triedRiders: riderId },
+  };
+
+  const declined = await DispatchRequest.findOneAndUpdate(filter, update, { returnDocument: "after" });
+  return declined;
+}

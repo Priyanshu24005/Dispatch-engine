@@ -4,7 +4,11 @@ import { LIVE_KEY } from "./location.service.js";
 import { getRiderJobCount } from "./request.service.js";
 
 // Returns the best rider id for a pickup point, or null if nobody fits
-export async function findBestRider(pickupLat: number, pickupLng: number) {
+export async function findBestRider(
+  pickupLat: number,
+  pickupLng: number,
+  skipRiders: string[],
+) {
   // nearest riders inside the pickup limit, closest first, each with distance in km
   const found: any = await redis.geosearch(
     LIVE_KEY,
@@ -17,7 +21,7 @@ export async function findBestRider(pickupLat: number, pickupLng: number) {
     "ASC",
     "COUNT",
     20,
-    "WITHDIST"
+    "WITHDIST",
   );
 
   let bestRiderId: string | null = null;
@@ -25,6 +29,7 @@ export async function findBestRider(pickupLat: number, pickupLng: number) {
 
   for (const item of found) {
     const riderId = item[0];
+    if (skipRiders.includes(riderId)) continue;
     const jobs = await getRiderJobCount(riderId);
 
     if (jobs >= env.maxActiveJobs) continue;
